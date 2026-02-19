@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameVibe</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d12;
+    --surface: #16161f;
+    --surface2: #1e1e2a;
+    --accent: #e8003d;
+    --accent2: #ff4d6d;
+    --text: #f0f0f8;
+    --muted: #6e6e8a;
+    --border: rgba(255,255,255,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 72px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .nav-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+    position: relative;
+  }
+  .nav-icon:hover { background: var(--surface2); color: var(--text); }
+  .nav-icon.active { background: var(--accent); color: #fff; }
+  .nav-icon svg { width: 20px; height: 20px; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+  /* TOP NAV */
+  .topnav {
+    display: flex; align-items: center;
+    padding: 0 28px; height: 60px;
+    border-bottom: 1px solid var(--border);
+    gap: 8px; flex-shrink: 0;
+  }
+  .nav-tabs { display: flex; gap: 4px; }
+  .tab {
+    padding: 6px 16px; border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; color: var(--muted); transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--accent); color: #fff; }
+
+  .search-bar {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 14px; width: 220px;
+  }
+  .search-bar svg { width: 15px; height: 15px; color: var(--muted); flex-shrink: 0; }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: 'Outfit', sans-serif;
+    font-size: 13px; width: 100%;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+
+  /* CONTENT AREA */
+  .content { flex: 1; display: flex; overflow: hidden; }
+
+  .feed {
+    flex: 1; overflow-y: auto;
+    padding: 24px 28px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+
+  /* HERO */
+  .hero {
+    border-radius: 20px; overflow: hidden;
+    position: relative; height: 240px;
+    margin-bottom: 28px; cursor: pointer;
+  }
+  .hero img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .hero:hover img { transform: scale(1.03); }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,0.85) 0%, transparent 60%);
+    display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 28px;
+  }
+  .hero-tag { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent2); margin-bottom: 6px; }
+  .hero-title { font-family: 'Bebas Neue', sans-serif; font-size: 42px; letter-spacing: 2px; line-height: 1; margin-bottom: 10px; }
+  .hero-desc { font-size: 13px; color: rgba(255,255,255,0.6); max-width: 320px; line-height: 1.5; margin-bottom: 16px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px; border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none;
+    font-family: 'Outfit', sans-serif; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.1); color: var(--text);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.18); }
+
+  /* SECTION */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; }
+  .see-all { font-size: 12px; color: var(--accent2); cursor: pointer; font-weight: 500; }
+
+  /* GAME CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px; margin-bottom: 32px;
+  }
+  .game-card {
+    background: var(--surface);
+    border-radius: 14px; overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.25s, box-shadow 0.25s;
+    border: 1px solid var(--border);
+    position: relative;
+    animation: fadeIn 0.3s ease both;
+  }
+  .game-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.5); border-color: var(--accent); }
+  .card-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+  .card-img-placeholder { width: 100%; aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center; font-size: 48px; background: var(--surface2); }
+  .card-body { padding: 10px 12px 12px; }
+  .card-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-meta { display: flex; align-items: center; justify-content: space-between; }
+  .card-genre { font-size: 11px; color: var(--muted); }
+  .card-rating { font-size: 11px; color: #fbbf24; font-weight: 600; }
+  .card-badge { position: absolute; top: 10px; left: 10px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  /* Green play indicator on cards that have a URL */
+  .card-play-dot {
+    position: absolute; top: 10px; right: 10px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: rgba(0,0,0,0.65);
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(74,222,128,0.4);
+  }
+  .card-play-dot svg { width: 12px; height: 12px; color: #4ade80; }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    width: 240px; border-left: 1px solid var(--border);
+    padding: 24px 18px; overflow-y: auto; flex-shrink: 0;
+    scrollbar-width: thin; scrollbar-color: var(--surface2) transparent;
+  }
+  .panel-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; margin-bottom: 14px; }
+  .friend-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .friend-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; position: relative; }
+  .online-dot { position: absolute; bottom: 1px; right: 1px; width: 8px; height: 8px; background: #22c55e; border-radius: 50%; border: 1px solid var(--surface); }
+  .friend-info { flex: 1; min-width: 0; }
+  .friend-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .friend-game { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR LEFT -->
+<div class="sidebar">
+  <div class="logo">GV</div>
+  <div class="nav-icon active" title="Home">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </div>
+  <div class="nav-icon" title="Library">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+  </div>
+  <div class="nav-icon" title="Friends">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+  </div>
+  <div class="nav-icon" title="Stats">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+  </div>
+  <div class="nav-icon" title="Settings">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOP NAV -->
+  <div class="topnav">
+    <div class="nav-tabs">
+      <div class="tab active">Discover</div>
+      <div class="tab">My Library</div>
+      <div class="tab">Recent</div>
+      <div class="tab">Wishlist</div>
+    </div>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input type="text" placeholder="Search games..." />
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="feed" id="feed">
+
+      <!-- HERO -->
+      <div class="hero" onclick="launchGame(featuredGame)">
+        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80" alt="Featured" />
+        <div class="hero-overlay">
+          <div class="hero-tag">🔥 Featured</div>
+          <div class="hero-title">Elden Ring</div>
+          <div class="hero-desc">An epic open-world action RPG where you forge your own path through the Lands Between.</div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="btn btn-primary" onclick="event.stopPropagation();launchGame(featuredGame)">▶ Play Now</button>
+            <button class="btn btn-ghost" onclick="event.stopPropagation()">+ Wishlist</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRENDING -->
+      <div class="section-header">
+        <div class="section-title">Trending Now</div>
+        <div class="see-all">See all →</div>
+      </div>
+      <div class="cards-grid" id="cards-grid"></div>
+
+      <!-- RECENTLY ADDED -->
+      <div class="section-header">
+        <div class="section-title">Recently Added</div>
+        <div class="see-all">See all →</div>
+      </div>
+      <div class="cards-grid" id="recent-grid"></div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="panel-title">Friends Online</div>
+      <div id="friends-list"></div>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+
+<script>
+// =========================================================
+//  GAME DATA
+//
+//  To link a game to a playable HTML file, add a `url`
+//  field pointing to a raw public URL. Examples:
+//
+//  Raw GitHub:
+//    url: "https://raw.githubusercontent.com/user/repo/main/game.html"
+//
+//  Any public raw HTML file on the web:
+//    url: "https://example.com/game.html"
+//
+//  Games without a `url` still appear in the library —
+//  clicking them does nothing (no URL to open).
+// =========================================================
+
+const featuredGame = {
+  title: "Elden Ring",
+  genre: "Action RPG",
+  rating: "9.8",
+  img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200&q=80",
+  // url: "https://raw.githubusercontent.com/youruser/yourrepo/main/eldenring.html",
+};
+
+const defaultGames = [
+  {
+    title: "Spider-Man 2",
+    genre: "Action",
+    rating: "9.5",
+    img: "https://images.unsplash.com/photo-1601982546745-e01dff89d76b?w=400&q=80",
+    badge: "NEW",
+    // url: "https://raw.githubusercontent.com/...",
+  },
+  {
+    title: "Fortnite",
+    genre: "Battle Royale",
+    rating: "8.1",
+    img: "https://images.unsplash.com/photo-1560253023-3ec5d502959f?w=400&q=80",
+    // url: "https://raw.githubusercontent.com/...",
+  },
+  {
+    title: "God of War",
+    genre: "Action RPG",
+    rating: "9.8",
+    img: "https://images.unsplash.com/photo-1614294149010-950b698f72c0?w=400&q=80",
+    // url: "https://raw.githubusercontent.com/...",
+  },
+  {
+    title: "Hogwarts Legacy",
+    genre: "RPG",
+    rating: "8.9",
+    img: "https://images.unsplash.com/photo-1551103782-8ab07afd45c1?w=400&q=80",
+    // url: "https://raw.githubusercontent.com/...",
+  },
+  {
+    title: "Call of Duty",
+    genre: "FPS",
+    rating: "8.3",
+    img: "https://images.unsplash.com/photo-1554668048-5571e5b33ec6?w=400&q=80",
+    // url: "https://raw.githubusercontent.com/...",
+  },
+];
+
+const recentGames = [
+  {
+    title: "Baldur's Gate 3",
+    genre: "RPG",
+    rating: "9.9",
+    img: "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=400&q=80",
+    badge: "HOT",
+    // url: "https://raw.githubusercontent.com/...",
+  },
+  {
+    title: "Clover Pit",
+    genre: "Horror",
+    rating: "9.0",
+    img: "https://raw.githubusercontent.com/howtousechatgpt/heisenburger/refs/heads/main/CloverPit/image.png",
+    url: "https://raw.githubusercontent.com/ZephrECS/WeirdLT22023/refs/heads/main/madbox-learning/CloverPit/Clover%20Pit.html",
+  },
+  {
+    title: "Starfield",
+    genre: "RPG",
+    rating: "7.8",
+    img: "https://images.unsplash.com/photo-1502134249126-9f3755a50d78?w=400&q=80",
+    // url: "https://raw.githubusercontent.com/...",
+  },
+];
+
+const friends = [
+  { name: "xShadow99",  game: "Fortnite",        online: true,  emoji: "🎮" },
+  { name: "VoidRunner", game: "Warzone",          online: true,  emoji: "🔥" },
+  { name: "NeonKnight", game: "Baldur's Gate 3",  online: true,  emoji: "⚔️" },
+  { name: "StarGazer",  game: "Starfield",        online: false, emoji: "🌌" },
+  { name: "CryptoWolf", game: "Apex Legends",     online: true,  emoji: "🐺" },
+  { name: "PxlQueen",   game: "Stardew Valley",   online: false, emoji: "🌻" },
+];
+
+// =========================================================
+//  LAUNCH — fetch raw HTML, write into a new blank tab
+// =========================================================
+async function launchGame(game) {
+  if (!game.url) return; // no URL, do nothing
+
+  // Open a blank tab immediately (must be in the click handler to avoid popup blockers)
+  const tab = window.open('', '_blank');
+
+  try {
+    const res = await fetch(game.url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const html = await res.text();
+    tab.document.open();
+    tab.document.write(html);
+    tab.document.close();
+  } catch (err) {
+    // If fetch fails (e.g. CORS), fall back to navigating the tab directly to the URL
+    tab.location.href = game.url;
+  }
+}
+
+// =========================================================
+//  CARD RENDERING
+// =========================================================
+function makeCard(game, delay = 0) {
+  const card = document.createElement('div');
+  card.className = 'game-card';
+  card.style.animationDelay = delay + 'ms';
+  if (game.url) card.onclick = () => launchGame(game);
+
+  card.innerHTML = `
+    ${game.badge ? `<div class="card-badge">${game.badge}</div>` : ''}
+    ${game.url ? `<div class="card-play-dot" title="Playable">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </div>` : ''}
+    ${game.img
+      ? `<img class="card-img" src="${game.img}" alt="${game.title}"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+         <div class="card-img-placeholder" style="display:none;">🎮</div>`
+      : `<div class="card-img-placeholder">🎮</div>`
+    }
+    <div class="card-body">
+      <div class="card-title">${game.title}</div>
+      <div class="card-meta">
+        <span class="card-genre">${game.genre}</span>
+        <span class="card-rating">★ ${game.rating}</span>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function renderGrid(games, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = '';
+  games.forEach((g, i) => grid.appendChild(makeCard(g, i * 60)));
+}
+
+renderGrid(defaultGames, 'cards-grid');
+renderGrid(recentGames, 'recent-grid');
+
+// Friends panel
+const fl = document.getElementById('friends-list');
+friends.forEach(f => {
+  fl.innerHTML += `
+    <div class="friend-row">
+      <div class="friend-avatar">
+        ${f.emoji}
+        ${f.online ? '<div class="online-dot"></div>' : ''}
+      </div>
+      <div class="friend-info">
+        <div class="friend-name">${f.name}</div>
+        <div class="friend-game">${f.online ? f.game : 'Offline'}</div>
+      </div>
+    </div>
+  `;
+});
+
+// Tabs
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+document.querySelectorAll('.nav-icon').forEach(icon => {
+  icon.addEventListener('click', () => {
+    document.querySelectorAll('.nav-icon').forEach(i => i.classList.remove('active'));
+    icon.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
