@@ -187,7 +187,7 @@
   <div class="ring">
     <div class="inner">
       <span class="sponge-emoji">🧽</span>
-      <p class="sentence">SpongeBob SquarePants is the world's most optimistic fry cook, living in a pineapple under the sea and spreading joy one Krabby Patty at a time.</p>
+      <p class="sentence">garret test website</p>
     </div>
   </div>
 </div>
